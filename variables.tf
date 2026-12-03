@@ -64,6 +64,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vaults : (
+        can(regex("^[a-zA-Z0-9-]{3,24}$", v.name))
+      )
+    ])
+    error_message = "[from validate.VaultName: must match ^[a-zA-Z0-9-]{3,24}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
+        can(regex("^[a-zA-Z].*[a-zA-Z0-9]$", v.name))
+      )
+    ])
+    error_message = "[from validate.VaultName: must match ^[a-zA-Z].*[a-zA-Z0-9]$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -84,6 +100,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
+        contains(["premium", "standard"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: premium, standard"
   }
   validation {
     condition = alltrue([
@@ -112,6 +144,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vaults : (
+        v.access_policy == null || alltrue([for item in v.access_policy : (item.storage_permissions == null || (alltrue([for x in item.storage_permissions : contains(["Backup", "Delete", "DeleteSAS", "Get", "GetSAS", "List", "ListSAS", "Purge", "Recover", "RegenerateKey", "Restore", "Set", "SetSAS", "Update"], x)])))])
+      )
+    ])
+    error_message = "must be one of: Backup, Delete, DeleteSAS, Get, GetSAS, List, ListSAS, Purge, Recover, RegenerateKey, Restore, Set, SetSAS, Update"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
+        v.network_acls == null || (contains(["Allow", "Deny"], v.network_acls.default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
+        v.network_acls == null || (contains(["AzureServices", "None"], v.network_acls.bypass))
+      )
+    ])
+    error_message = "must be one of: AzureServices, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
         v.soft_delete_retention_days == null || (v.soft_delete_retention_days >= 7 && v.soft_delete_retention_days <= 90)
       )
     ])
@@ -125,6 +181,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 17 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
