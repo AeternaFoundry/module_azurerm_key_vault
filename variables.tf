@@ -29,6 +29,11 @@ Optional:
         - default_action (required)
         - ip_rules (optional)
         - virtual_network_subnet_ids (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -59,6 +64,12 @@ EOT
       default_action             = string
       ip_rules                   = optional(set(string))
       virtual_network_subnet_ids = optional(set(string))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
