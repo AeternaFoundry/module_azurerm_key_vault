@@ -91,6 +91,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vaults : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vaults : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -126,7 +134,7 @@ EOT
         contains(["premium", "standard"], v.sku_name)
       )
     ])
-    error_message = "must be one of: premium, standard"
+    error_message = "must be one of: \"premium\", \"standard\""
   }
   validation {
     condition = alltrue([
@@ -158,7 +166,7 @@ EOT
         v.access_policy == null || alltrue([for item in v.access_policy : (item.storage_permissions == null || (alltrue([for x in item.storage_permissions : contains(["Backup", "Delete", "DeleteSAS", "Get", "GetSAS", "List", "ListSAS", "Purge", "Recover", "RegenerateKey", "Restore", "Set", "SetSAS", "Update"], x)])))])
       )
     ])
-    error_message = "must be one of: Backup, Delete, DeleteSAS, Get, GetSAS, List, ListSAS, Purge, Recover, RegenerateKey, Restore, Set, SetSAS, Update"
+    error_message = "must be one of: \"Backup\", \"Delete\", \"DeleteSAS\", \"Get\", \"GetSAS\", \"List\", \"ListSAS\", \"Purge\", \"Recover\", \"RegenerateKey\", \"Restore\", \"Set\", \"SetSAS\", \"Update\""
   }
   validation {
     condition = alltrue([
@@ -166,7 +174,7 @@ EOT
         v.network_acls == null || (contains(["Allow", "Deny"], v.network_acls.default_action))
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -174,7 +182,7 @@ EOT
         v.network_acls == null || (contains(["AzureServices", "None"], v.network_acls.bypass))
       )
     ])
-    error_message = "must be one of: AzureServices, None"
+    error_message = "must be one of: \"AzureServices\", \"None\""
   }
   validation {
     condition = alltrue([
@@ -192,6 +200,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
